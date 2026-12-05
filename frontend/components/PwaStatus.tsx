@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { useLanguage } from "./LanguageProvider";
@@ -74,6 +75,13 @@ export function PwaStatus() {
     </button>}
     {showHelp && <RecordModal title={t("Install Duducare", "Sakinisha Duducare")} onClose={() => setShowHelp(false)}>
       <div className="install-instructions">
+        <figure className="install-preview">
+          <Image src="/icons/icon-192.png" alt="" width={64} height={64} />
+          <figcaption>
+            <strong>Duducare</strong>
+            <span>{t("This icon is added to your home screen.", "Aikoni hii itaongezwa kwenye skrini yako ya mwanzo.")}</span>
+          </figcaption>
+        </figure>
         {offline && <p role="status">{t("You’re offline. Reconnect to install Duducare. Advice and chat need a connection; your open farm notebook is still available.", "Uko nje ya mtandao. Unganisha mtandao ili kusakinisha Duducare. Ushauri na gumzo vinahitaji mtandao; daftari lako lililo wazi bado linapatikana.")}</p>}
         {error && <p role="alert">{t(error)}</p>}
         <p>{t("Use your browser menu and choose Install app or Add to Home Screen.", "Tumia menyu ya kivinjari chako na uchague Sakinisha programu au Ongeza kwenye Skrini ya Mwanzo.")}</p>

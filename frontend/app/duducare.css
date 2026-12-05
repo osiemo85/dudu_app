@@ -124,8 +124,14 @@ button:active,
 .mobile-brand {
   gap: 3px;
 }
-.mobile-brand svg {
-  margin-right: 6px;
+.mobile-brand .brand-emblem {
+  margin-right: 8px;
+}
+/* The emblem carries its own white disc (see scripts/generate-brand-icons.mjs). */
+.brand-emblem {
+  display: block;
+  flex: none;
+  border-radius: 50%;
 }
 .desktop-header-label {
   display: none;
@@ -729,13 +735,11 @@ button:active,
   }
   .brand-mark {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #ffffff12;
-    color: var(--lime);
-    border-radius: 12px;
+    flex: none;
+    border-radius: 50%;
     width: 44px;
     height: 44px;
+    box-shadow: 0 0 0 3px #ffffff1f;
   }
   .nav-caption {
     font-size: 9px;
@@ -1294,6 +1298,10 @@ button:active,
 .header-offline { font-size: 12px; font-weight: 600; }
 .install-instructions { display: grid; gap: 16px; }
 .install-instructions p { margin: 0; font-size: 14px; }
+.install-preview { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); }
+.install-preview img { flex: none; border-radius: 14px; box-shadow: 0 2px 6px #17462f26; }
+.install-preview figcaption { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.install-preview strong { font-size: 15px; color: var(--deep); }
 @media (min-width: 1024px) {
   .header-install:hover { background: var(--soft); border-color: var(--line); }
   .desktop-sidebar nav .sidebar-admin-link { margin-top: 12px; border-top: 1px solid #ffffff24; border-radius: 0 0 12px 12px; }
@@ -1302,7 +1310,7 @@ button:active,
   .app-header { height: auto; min-height: 68px; flex-wrap: wrap; }
   .header-actions { gap: 4px; }
   .app-header .mobile-brand { gap: 1px; font-size: 19px; }
-  .app-header .mobile-brand > svg { display: none; }
+  .app-header .mobile-brand .brand-emblem { width: 30px; height: 30px; margin-right: 6px; }
   .app-header .account-avatar-button { width: 44px; height: 44px; }
   .app-header .profile-avatar { width: 32px; height: 32px; }
 }
@@ -1310,6 +1318,7 @@ button:active,
   .app-header { gap: 4px; }
   .header-actions { gap: 2px; }
   .header-actions .language-switch { min-width: 64px; }
+  .app-header .mobile-brand .brand-emblem { display: none; }
 }
 
 /* Unread counts are shared by desktop and mobile chat navigation. */

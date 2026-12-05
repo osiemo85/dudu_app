@@ -4,10 +4,11 @@ import { T } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
-import { Icon, type IconName } from "./Icon";
+import type { IconName } from "./Icon";
 import { AccountMenu } from "./AccountMenu";
 import { useLanguage, LanguageSwitch } from "./LanguageProvider";
 import { PwaStatus } from "./PwaStatus";
+import { BrandMark } from "./BrandMark";
 import { AdminSidebarLink } from "./AdminSidebarLink";
 import { NavigationLink } from "./NavigationLink";
 import { useUnreadMessages } from "./MessagingProvider";
@@ -67,10 +68,10 @@ function DashboardContent({ children }: { children: ReactNode }) {
       <aside className="desktop-sidebar">
         <Link href="/" className="brand">
           <span className="brand-mark">
-            <Icon name="plant" size={28} />
+            <BrandMark size={44} />
           </span>
           <span>
-            dudu<span className="brand-accent">care</span>
+            Dudu<span className="brand-accent">Care</span>
           </span>
         </Link>
         <nav aria-label="Main navigation">
@@ -87,8 +88,8 @@ function DashboardContent({ children }: { children: ReactNode }) {
       <div className="app-body">
         <header className="app-header">
           <Link href="/" className="mobile-brand brand">
-            <Icon name="plant" />
-            dudu<span className="brand-accent">care</span>
+            <BrandMark size={34} />
+            Dudu<span className="brand-accent">Care</span>
           </Link>
           <span className="desktop-header-label">
             <T>Your farm, a little better cared for.</T>

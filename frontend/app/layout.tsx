@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     "Crop health, planting advice, farm chat and observations. An agricultural demo with local simulated evidence.",
   applicationName: "Duducare",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Duducare" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+  // Tab and home-screen icons come from app/favicon.ico, app/icon.png and app/apple-icon.png.
 };
 
 export const viewport: Viewport = {
