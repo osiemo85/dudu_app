@@ -1,0 +1,144 @@
+/* Mkulima AI widget. Sits above the mobile bottom navigation (hidden from 1024px). */
+.mkulima-launcher {
+  position: fixed;
+  right: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--deep);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgb(23 70 47 / 0.3);
+  cursor: pointer;
+}
+.mkulima-launcher:focus-visible, .mkulima-icon-button:focus-visible, .mkulima-send:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.mkulima-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+}
+.mkulima-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  background: var(--deep);
+  color: #fff;
+}
+.mkulima-header h2 { margin: 0; font-size: 17px; }
+.mkulima-header p { margin: 0; font-size: 12px; opacity: 0.85; }
+.mkulima-header > div { flex: 1; min-width: 0; }
+.mkulima-icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mkulima-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.mkulima-bubble {
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mkulima-user { align-self: flex-end; background: var(--deep); color: #fff; border-bottom-right-radius: 4px; }
+.mkulima-assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.mkulima-error { align-self: flex-start; background: #fdecea; color: var(--error); }
+.mkulima-link { color: var(--green); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.mkulima-markdown { white-space: normal; }
+.mkulima-markdown > * + * { margin-top: 10px; }
+.mkulima-markdown p { margin-bottom: 0; }
+.mkulima-markdown ul, .mkulima-markdown ol { padding-left: 22px; }
+.mkulima-markdown ul { list-style: disc; }
+.mkulima-markdown ol { list-style: decimal; }
+.mkulima-markdown li + li { margin-top: 4px; }
+.mkulima-markdown h1, .mkulima-markdown h2, .mkulima-markdown h3,
+.mkulima-markdown h4, .mkulima-markdown h5, .mkulima-markdown h6 { font-size: 1em; font-weight: 700; }
+.mkulima-markdown blockquote { border-left: 3px solid var(--line); padding-left: 10px; }
+.mkulima-markdown pre { overflow-x: auto; white-space: pre-wrap; }
+.mkulima-markdown code { font-size: 0.9em; }
+.mkulima-meta { margin-top: 8px; color: var(--muted); font-size: 12px; white-space: normal; }
+.mkulima-sources { margin-top: 8px; font-size: 13px; white-space: normal; }
+.mkulima-sources summary { cursor: pointer; color: var(--green); font-weight: 650; min-height: 28px; }
+.mkulima-sources ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 4px; }
+.mkulima-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--deep); font-size: 11px; font-weight: 700; }
+.mkulima-tag-warn { background: #fff3dc; color: #7a4d00; }
+
+.mkulima-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.mkulima-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+}
+.mkulima-send {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+}
+.mkulima-send:disabled { opacity: 0.5; cursor: not-allowed; }
+.mkulima-disclaimer { margin: 0; padding: 6px 14px 0; color: var(--muted); font-size: 11px; background: var(--surface); }
+
+@media (min-width: 640px) {
+  .mkulima-panel {
+    inset: auto 20px calc(80px + env(safe-area-inset-bottom)) auto;
+    width: 390px;
+    height: min(600px, calc(100dvh - 120px));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgb(28 42 34 / 0.22);
+  }
+  .mkulima-header { padding-top: 12px; }
+}
+@media (min-width: 1024px) {
+  .mkulima-launcher { right: 24px; bottom: 24px; }
+  .mkulima-panel { right: 24px; bottom: 24px; }
+}

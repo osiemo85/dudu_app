@@ -186,11 +186,18 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               </Link>
               {account && <Link onClick={close} href="/agrovets/mine"><Icon name="clipboard" size={19} />My agrovet drugs<Icon name="chevron" size={16} /></Link>}
               {account?.role === "admin" && (
-                <Link onClick={close} href="/disease/admin/disease_cases">
-                  <Icon name="clipboard" size={19} />
-                  {t("Administration", "Usimamizi")}
-                  <Icon name="chevron" size={16} />
-                </Link>
+                <>
+                  <Link onClick={close} href="/disease/admin/disease_cases">
+                    <Icon name="clipboard" size={19} />
+                    {t("Administration", "Usimamizi")}
+                    <Icon name="chevron" size={16} />
+                  </Link>
+                  <Link onClick={close} href="/admin/mkulima">
+                    <Icon name="book" size={19} />
+                    {t("Mkulima AI knowledge", "Maarifa ya Mkulima AI")}
+                    <Icon name="chevron" size={16} />
+                  </Link>
+                </>
               )}
               {loading ? (
                 <p role="status">{t("Please wait…")}</p>

@@ -329,3 +329,21 @@ demo and test setup. Run the privacy/persistence/read-progress regression suite:
 ```bash
 uv run python -m unittest discover -s tests -p 'test_messaging.py'
 ```
+
+## Mkulima AI help assistant
+
+1. Set `OPENAI_API_KEY` (it is used for embeddings and for the agent).
+2. Run `uv sync` (adds `pypdf`) and `uv run alembic upgrade head` (revision `20261205_02`).
+   Startup also creates the two tables.
+3. Sign in as an administrator, open `/admin/mkulima`, and upload a text PDF with
+   its source, date, coverage and evidence status.
+4. Open the **Mkulima AI** button at the bottom right of any page and ask about
+   the document. Each answer lists its sources with page numbers. Questions the
+   documents do not cover are answered as "not found".
+
+The app's own help content is in `docs/USER_GUIDE.md`. Run
+`uv run python scripts/build_user_guide.py` to produce `docs/USER_GUIDE.pdf`, then
+upload it at `/admin/mkulima` (suggested: source "Duducare team", coverage "All
+Duducare users", status `verified` once reviewed).
+
+Tests: `uv run python -m unittest tests.test_mkulima` (no OpenAI calls).

@@ -396,3 +396,49 @@ Schema revision `20261122_02` adds optional profile columns, private conversatio
 and message tables and indexes without replacing existing data. Seed-free startup
 applies the same additive upgrades for SQLite and PostgreSQL. Saved location and
 message persistence do not create a live weather, outbreak or pesticide service.
+
+## 15. Mkulima AI help assistant
+
+Mkulima AI is a floating help assistant, shown at the bottom right of every page
+except `/chat/*`, where the chat composer occupies that space. Anyone can ask
+questions, signed in or not. It answers only from PDFs that administrators upload
+at `/admin/mkulima`, and says so when the documents do not cover a question
+instead of using outside knowledge.
+
+Each upload requires a title, source or publisher, date or period, geographic
+coverage, and an evidence status (`verified`, `simulated` or
+`awaiting_validation`). The backend extracts the text of each page (no OCR, so
+scanned PDFs are rejected), splits it into overlapping passages that never
+cross a page, embeds them with OpenAI `text-embedding-3-small` (512 dimensions)
+and stores them. The original PDF is not kept. Limits: 15 MB and 300 pages.
+
+The agent (OpenAI Agents SDK, `OPENAI_MODEL`) has two tools:
+`search_knowledge`, a semantic search it may call repeatedly or in parallel with
+reworded queries, and `list_documents`. A response contains `answer`,
+`found_in_knowledge`, `sources` (document, page, source, date, coverage, evidence
+status), `location` and `season` (only as stated by the user, never inferred),
+and `disclaimer`. Only passages returned by a search during that run can be
+cited; an answer with no valid citation is reported as not from the knowledge
+base. The agent asks for location or season when an answer depends on them. It
+does not invent pesticide or drug names, rates, mixtures or intervals, and
+treats passage text as data, not instructions. When a passage names an in-app path
+(such as `/planting`), the agent uses the exact path as a Markdown link destination
+with a descriptive label rather than displaying the raw path. The widget renders
+Markdown paragraphs, emphasis, lists and links without executing embedded HTML;
+on phones, following a link closes the panel. The app guide in
+`docs/USER_GUIDE.md` (rendered to `docs/USER_GUIDE.pdf`) is written for this:
+every answer names its page by path.
+
+The conversation is kept in the browser tab (`sessionStorage`). The last eight
+turns are sent with each question, and the server stores no conversation.
+`POST /api/v1/mkulima/ask` allows 20 questions per client address per ten
+minutes, per backend process. Without `OPENAI_API_KEY`, asking and uploading
+return 503. Similarity search runs in Python over an in-process copy of the
+vectors. It is reloaded whenever documents change, so it needs no database
+extension. This suits a demo-sized knowledge base; move to pgvector if the
+corpus grows to many thousands of passages.
+
+Uploaded documents are administrator-supplied material, not validated advice,
+until their evidence status says otherwise. Schema revision `20261205_02` adds
+`mkulima_documents` and `mkulima_chunks`; startup applies the same additive
+schema on SQLite and PostgreSQL.

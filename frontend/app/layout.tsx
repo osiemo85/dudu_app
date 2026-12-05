@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { MessagingProvider } from "@/components/MessagingProvider";
+import { MkulimaChat } from "@/components/mkulima/MkulimaChat";
 import "./globals.css";
 import "./duducare.css";
 
@@ -42,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       style={{ colorScheme: "light" }}
     >
       <body className="min-h-full flex flex-col">
-        <LanguageProvider><MessagingProvider>{children}</MessagingProvider></LanguageProvider>
+        <LanguageProvider><MessagingProvider>{children}</MessagingProvider><Suspense fallback={null}><MkulimaChat /></Suspense></LanguageProvider>
       </body>
     </html>
   );

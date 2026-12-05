@@ -141,14 +141,16 @@ export class ApiError extends Error {
 }
 
 /** JSON request to the FastAPI backend through the Next.js proxy. */
-export async function farmApi<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function farmApi<T>(path: string, init?: { method?: string; body?: unknown; timeoutMs?: number }): Promise<T> {
+  // FormData (file uploads) sets its own multipart Content-Type.
+  const json = init?.body !== undefined && !(init.body instanceof FormData);
   const response = await fetch(`/api/v1${path}`, {
     method: init?.method ?? "GET",
     cache: "no-store",
     credentials: "include",
-    headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
-    signal: AbortSignal.timeout(15000),
+    headers: json ? { "Content-Type": "application/json" } : undefined,
+    body: init?.body === undefined ? undefined : json ? JSON.stringify(init.body) : (init.body as FormData),
+    signal: AbortSignal.timeout(init?.timeoutMs ?? 15000),
   });
   if (response.status === 204) {
     discardBody(response);

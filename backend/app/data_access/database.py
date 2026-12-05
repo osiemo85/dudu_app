@@ -234,6 +234,8 @@ def _initialize_schema(connection: Any, *, postgres: bool) -> None:
     initialize_messaging_schema(connection, postgres=postgres)
     from app.data_access.farm_schema import initialize_farm_schema
     initialize_farm_schema(connection, postgres=postgres)
+    from app.mkulima.schema import initialize_mkulima_schema
+    initialize_mkulima_schema(connection, postgres=postgres)
 
 
 def _initialize_postgres() -> None:

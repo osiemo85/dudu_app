@@ -220,3 +220,24 @@ both the plan preview and the saved snapshot.
   `components/farm/*`; `/admin/farm-records` for administrators with CSV export;
   `/` shows `components/dashboard/HomeDashboard.tsx` when signed in and the
   original landing page when signed out.
+
+## Mkulima AI help assistant
+
+Self-contained. It depends only on the shared settings, database connection,
+account checks and the `farmApi` fetch helper.
+
+- `backend/app/mkulima/`: `schema.py` (tables), `models.py` (Pydantic),
+  `knowledge.py` (PDF extraction, chunking, embeddings, storage, search),
+  `assistant.py` (agent, citation validation, rate limit), `router.py`
+  (`/api/v1/mkulima/ask` public; `/api/v1/mkulima/documents` admin-only list,
+  upload and delete). It is wired in by one router include in `app/main.py`, one
+  schema call in `data_access/database.py`, and migration `20261205_02_mkulima_ai.py`.
+- `backend/tests/test_mkulima.py`: fake embeddings and a stubbed agent; no
+  OpenAI calls.
+- `frontend/components/mkulima/`: `MkulimaChat.tsx` (floating widget, mounted
+  in `app/layout.tsx`), `MkulimaKnowledge.tsx` (admin page at
+  `app/admin/mkulima/page.tsx`), `mkulima.css`. Types are in `frontend/lib/mkulima.ts`.
+- `docs/USER_GUIDE.md`: the user guide and FAQ, with a direct in-app link in every answer.
+  `backend/scripts/build_user_guide.py` renders it to `docs/USER_GUIDE.pdf` (headless
+  Chrome) for upload at `/admin/mkulima`. Rebuild the PDF after editing the guide, and
+  update the guide when routes change.
