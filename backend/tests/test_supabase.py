@@ -45,10 +45,11 @@ class SupabaseConfigurationTests(unittest.TestCase):
         self.assertEqual(config.database_url, PROD_ENV["SUPABASE_DATABASE_URL"])
         self.assertNotIn("sb_secret_test-only", repr(config))
         self.assertNotIn("postgres:test", repr(config))
-        with patch("app.data_access.database.settings", config), patch("app.data_access.database.psycopg.connect") as connect:
+        with patch("app.data_access.database.settings", config), patch("app.data_access.database._pool") as pool:
             with database():
                 pass
-        connect.assert_called_once_with(PROD_ENV["SUPABASE_DATABASE_URL"], autocommit=False)
+        pool.assert_called_once_with(PROD_ENV["SUPABASE_DATABASE_URL"])
+        pool.return_value.connection.return_value.__enter__.return_value.commit.assert_called_once()
 
     def test_each_production_setting_is_required_without_fallback(self):
         for name in PROD_ENV:

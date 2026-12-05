@@ -8,6 +8,7 @@ import { useLanguage } from "./LanguageProvider";
 import { useUnreadMessages } from "./MessagingProvider";
 import { Icon } from "./Icon";
 import { RecordModal } from "./RecordModal";
+import { discardBody } from "@/lib/http";
 
 function messageTime(value: string, language: string) {
   return new Intl.DateTimeFormat(language === "sw" ? "sw-KE" : "en-KE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
@@ -26,6 +27,7 @@ export function ExpertChat() {
       if (!active) return;
       try {
         const response = await fetch("/api/v1/auth/me", { credentials: "include", cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) });
+        if (!response.ok) discardBody(response);
         if (response.status !== 401 && !response.ok) throw Error();
         const user = response.ok ? await response.json() : null;
         if (active) { setAccount(user); setError(""); }

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "./LanguageProvider";
 import { Icon } from "./Icon";
+import { discardBody } from "@/lib/http";
 
 type Account = {
   id: number;
@@ -39,6 +40,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           cache: "no-store",
           signal: AbortSignal.timeout(10000),
         });
+        if (!response.ok) discardBody(response);
         if (response.status !== 401 && !response.ok) throw Error();
         const user: Account | null = response.ok ? await response.json() : null;
         if (active) {
@@ -103,6 +105,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         method: "POST",
         signal: AbortSignal.timeout(10000),
       });
+      discardBody(response);
       if (!response.ok) throw Error();
       setAccount(null);
       window.dispatchEvent(new Event("account-changed"));

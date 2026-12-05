@@ -10,5 +10,6 @@ class HealthResponse(BaseModel):
 
 
 @router.get("/health", response_model=HealthResponse, tags=["health"])
-def health_check() -> HealthResponse:
+async def health_check() -> HealthResponse:
+    # Async on purpose: no blocking work, so it answers even when the worker threadpool is busy.
     return HealthResponse(status="ok", service="agricultural-advisory-api")

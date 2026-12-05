@@ -193,3 +193,30 @@ both the plan preview and the saved snapshot.
   typed browser contract; `NavigationLink.tsx` renders accessible icon badges.
 - The original `FarmChat.tsx` scripted assistant remains at `/chat/assistant`.
   It does not share or analyse private expert conversations.
+
+## Farm profile, seasonal history and home dashboard
+
+- `data_access/farm_schema.py` and Alembic `20261205_01`: additive, seed-free
+  `farm_profiles`, `farm_plots`, `farm_crop_records` and `farm_livestock_records`.
+  Every row is a farmer-reported observation (`evidence_status: farmer_reported`).
+- Seasons are free-text labels plus a year (`season_label`, `season_year`), with
+  suggestions from existing records and the `seasons` table. There is no fixed
+  national calendar; labels are normalised ("long rains" → "Long rains") so they aggregate.
+- Location: county/area typed manually, plus optional coordinates from device GPS
+  (requested only after the farmer presses the button) or typed manually. Coordinates
+  are rounded to 4 decimals (~11 m), labelled by source, and shown to administrators
+  only when the farmer ticks "share exact coordinates".
+- `services/farm_records.py`, `api/v1/farm.py`: owner-scoped CRUD under `/api/v1/farm/*`;
+  admin cross-farmer tables under `/api/v1/admin/farm-records/{crops,livestock,farmers}`
+  with season/year/county/crop/species/farmer filters and whitelisted sorting.
+  The farm router is registered before the admin router so the admin
+  `/{module}/{table}` catch-all does not shadow these paths.
+- `services/dashboard.py`, `GET /api/v1/dashboard/overview`: login required. Admins
+  see all aggregates (accounts, counties); farmers see system-wide crop/livestock/
+  disease aggregates plus their own summary, never other farmers' rows. Livestock
+  totals use each farmer's latest record per species. Diagnosis counts include only
+  expert-approved cases.
+- Frontend: `/profile` tabs (Account, Location, Land, Crops, Animals) in
+  `components/farm/*`; `/admin/farm-records` for administrators with CSV export;
+  `/` shows `components/dashboard/HomeDashboard.tsx` when signed in and the
+  original landing page when signed out.

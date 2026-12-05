@@ -13,6 +13,15 @@ uv run uvicorn app.main:app --reload
 
 ## Supabase PostgreSQL
 
+Connections are pooled: each backend process keeps at most `DATABASE_POOL_SIZE`
+(default 5) PostgreSQL connections, and extra requests wait up to
+`DATABASE_POOL_TIMEOUT` seconds (default 5) for a free one before the API answers
+503 "database busy", so a slow database cannot build a backlog that stalls the server. For the
+running app, use Supabase's **transaction pooler on port 6543**: it shares a few
+server connections between many clients and avoids `EMAXCONNSESSION` ("max clients
+reached in session mode"). Automatic prepared statements are disabled so transaction
+mode works. Run `alembic upgrade head` through session mode (5432) or the direct connection.
+
 Set `DATABASE_URL` in `backend/.env` to the PostgreSQL connection string from
 Supabase **Connect** for `ENV=dev` (the default). This setting is required: the app does not select SQLite
 or create a local database implicitly. Prefer Supabase's pooler

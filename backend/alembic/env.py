@@ -39,7 +39,9 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connectable = create_engine(database_url(), poolclass=pool.NullPool)
+    # prepare_threshold=None keeps migrations working through Supabase's transaction pooler.
+    connectable = create_engine(database_url(), poolclass=pool.NullPool,
+                                connect_args={"prepare_threshold": None} if database_url().startswith("postgresql") else {})
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
         with context.begin_transaction():

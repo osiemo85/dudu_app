@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { NavigationLink } from "./NavigationLink";
+import { discardBody } from "@/lib/http";
 
 export function AdminSidebarLink() {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ export function AdminSidebarLink() {
         const response = await fetch("/api/v1/auth/me", {
           credentials: "include", cache: "no-store", signal: AbortSignal.timeout(10_000),
         });
+        if (!response.ok) discardBody(response);
         const allowed = response.ok && (await response.json()).role === "admin";
         if (active) setIsAdmin(allowed);
       } catch {
@@ -37,6 +39,6 @@ export function AdminSidebarLink() {
   return (
     <NavigationLink href="/disease/admin/disease_cases" className="sidebar-admin-link"
       label={t("Administration", "Usimamizi")} icon="clipboard"
-      active={pathname.startsWith("/disease/admin")} />
+      active={pathname.startsWith("/disease/admin") || pathname.startsWith("/admin")} />
   );
 }

@@ -1,3 +1,5 @@
+import { discardBody } from "./http";
+
 export type ApiStatus = {
   connected: boolean;
   message: string;
@@ -34,6 +36,7 @@ export async function getApiStatus(): Promise<ApiStatus> {
     });
 
     if (!response.ok) {
+      discardBody(response);
       return { connected: false, message: "Backend unavailable" };
     }
 

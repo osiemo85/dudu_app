@@ -3,6 +3,11 @@ import { useLanguage, T } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Icon, type IconName } from "@/components/Icon";
+import { HomeDashboard } from "@/components/dashboard/HomeDashboard";
+import { useEffect, useState } from "react";
+import { discardBody } from "@/lib/http";
+
+type Account = { name: string; role: "user" | "admin" };
 const tools: {
   href: string;
   icon: IconName;
@@ -40,9 +45,39 @@ const tools: {
   },
 ];
 export default function Home() {
-  const {t}=useLanguage();
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  useEffect(() => {
+    let active = true;
+    const refresh = () =>
+      fetch("/api/v1/auth/me", { cache: "no-store", signal: AbortSignal.timeout(10000) })
+        .then(async (response) => (response.ok ? ((await response.json()) as Account) : (discardBody(response), null)))
+        .catch(() => null)
+        .then((user) => active && setAccount(user));
+    void refresh();
+    window.addEventListener("account-changed", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("account-changed", refresh);
+    };
+  }, []);
   return (
     <DashboardShell>
+      {account === undefined ? (
+        <p role="status"><T>Please wait…</T></p>
+      ) : account ? (
+        <HomeDashboard account={account} />
+      ) : (
+        <Welcome />
+      )}
+    </DashboardShell>
+  );
+}
+
+/** Signed-out landing: modules stay usable without an account. */
+function Welcome() {
+  const {t}=useLanguage();
+  return (
+    <>
       <div className="page-intro">
         <div>
           <p className="eyebrow"><T>ROOTED IN CARE</T></p>
@@ -172,6 +207,14 @@ export default function Home() {
           </Link>
         </section>
       </div>
-    </DashboardShell>
+      <section className="panel dashboard-signin">
+        <h2><T>See your farm dashboard</T></h2>
+        <p><T>Log in to record land, crops and animals by season, and see an overview of crops, animals and crop health across Duducare.</T></p>
+        <div className="account-page-actions">
+          <Link className="button button-primary" href="/account/login"><T>Log in</T></Link>
+          <Link className="button button-secondary" href="/account/register"><T>Register</T></Link>
+        </div>
+      </section>
+    </>
   );
 }

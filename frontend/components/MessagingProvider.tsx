@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "./LanguageProvider";
+import { discardBody } from "@/lib/http";
 
 const Context = createContext({ unreadCount: 0, refresh: () => {} });
 export const useUnreadMessages = () => useContext(Context);
@@ -9,43 +10,49 @@ export const useUnreadMessages = () => useContext(Context);
 export function MessagingProvider({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const [unreadCount, setUnreadCount] = useState(0);
-  const request = useRef<AbortController | null>(null);
+  // Each refresh gets a generation number; replies from older generations are
+  // ignored rather than aborted, so no aborted body stream can surface as an
+  // unhandled rejection. The timeout still bounds a hung request.
+  const generation = useRef(0);
+  const inFlight = useRef(false);
   const mounted = useRef(false);
-  const refresh = useCallback(() => {
+  const refresh = useCallback((force = false) => {
     if (!mounted.current || document.visibilityState !== "visible" || !navigator.onLine) return;
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
+    if (inFlight.current && !force) return;
+    const current = ++generation.current;
+    inFlight.current = true;
     void fetch("/api/v1/messaging/unread", {
-      credentials: "include", cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
+      credentials: "include", cache: "no-store", signal: AbortSignal.timeout(10_000),
     }).then(async (response) => {
-      const data = response.ok ? await response.json() : null;
-      if (!controller.signal.aborted && mounted.current && (response.ok || response.status === 401))
+      const data = response.ok ? await response.json() : (discardBody(response), null);
+      if (current === generation.current && mounted.current && (response.ok || response.status === 401))
         setUnreadCount(typeof data?.unread_count === "number" ? data.unread_count : 0);
-    }).catch(() => { /* Keep the last known count during a connection failure. */ });
+    }).catch(() => { /* Keep the last known count during a connection failure. */ })
+      .finally(() => { if (current === generation.current) inFlight.current = false; });
   }, []);
 
   useEffect(() => {
     mounted.current = true;
-    const accountChanged = () => { request.current?.abort(); setUnreadCount(0); refresh(); };
-    refresh();
-    const timer = window.setInterval(refresh, 15_000);
+    const poll = () => refresh();
+    const accountChanged = () => { setUnreadCount(0); refresh(true); };
+    poll();
+    const timer = window.setInterval(poll, 15_000);
     window.addEventListener("account-changed", accountChanged);
-    window.addEventListener("focus", refresh);
-    window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", poll);
+    window.addEventListener("online", poll);
+    document.addEventListener("visibilitychange", poll);
     return () => {
       mounted.current = false;
-      request.current?.abort();
       window.clearInterval(timer);
       window.removeEventListener("account-changed", accountChanged);
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("online", refresh);
-      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", poll);
+      window.removeEventListener("online", poll);
+      document.removeEventListener("visibilitychange", poll);
     };
   }, [refresh]);
 
-  return <Context.Provider value={{ unreadCount, refresh }}>
+  const forceRefresh = useCallback(() => refresh(true), [refresh]);
+  return <Context.Provider value={{ unreadCount, refresh: forceRefresh }}>
     {children}
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
       {unreadCount > 0 ? `${unreadCount} ${t("unread messages", "ujumbe ambao haujasomwa")}` : ""}

@@ -80,6 +80,7 @@ export function AdminWorkspace({
           <p className="eyebrow">Administration</p>
           <p className="admin-workspace-title">Crop health workspace</p>
         </div>
+        <Link className="admin-access-badge" href="/admin/farm-records"><Icon name="farm" size={15} />Farm records</Link>
         <span className="admin-access-badge"><Icon name="clipboard" size={15} />Admin access</span>
       </header>
       <div className="admin-mobile-database">

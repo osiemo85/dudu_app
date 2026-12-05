@@ -1,5 +1,7 @@
+import os
 import sqlite3
 import re
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -15,6 +17,50 @@ try:
 except ImportError:  # Raised with a clear message if DATABASE_URL is configured.
     psycopg = None
     dict_row = None
+
+try:
+    from psycopg_pool import ConnectionPool
+except ImportError:
+    ConnectionPool = None
+
+# Supabase's session-mode pooler caps clients (15 on small projects), and the
+# transaction-mode pooler (port 6543) cannot keep prepared statements between
+# transactions. Reuse a few connections per process and never auto-prepare.
+POSTGRES_OPTIONS = {"prepare_threshold": None}
+POOL_MAX_SIZE = max(1, int(os.getenv("DATABASE_POOL_SIZE", "5")))
+# Fail fast when every pooled connection is busy. Browsers give up after 10-15 s and the
+# abandoned request keeps a worker thread, so a long wait here builds a backlog that
+# stalls the whole server (even /health). Callers get a 503 and can retry instead.
+POOL_TIMEOUT = max(1.0, float(os.getenv("DATABASE_POOL_TIMEOUT", "5")))
+_pools: dict[str, Any] = {}
+_pools_lock = threading.Lock()
+
+
+def _pool(url: str):
+    """One lazily opened pool per database URL (tests switch URLs within one process)."""
+    with _pools_lock:
+        pool = _pools.get(url)
+        if pool is None:
+            if ConnectionPool is None:
+                raise RuntimeError("psycopg_pool is unavailable. Run `uv sync` in backend.")
+            pool = ConnectionPool(
+                url, min_size=0, max_size=POOL_MAX_SIZE, open=True, timeout=POOL_TIMEOUT,
+                # Release idle connections so the server-side client count drops between bursts.
+                max_idle=60,
+                kwargs={"autocommit": False, **POSTGRES_OPTIONS},
+                # Discard connections the pooler or network closed while idle.
+                check=ConnectionPool.check_connection,
+                name="duducare",
+            )
+            _pools[url] = pool
+        return pool
+
+
+def close_pools() -> None:
+    with _pools_lock:
+        for pool in _pools.values():
+            pool.close()
+        _pools.clear()
 
 
 # Both backends may be exercised in one process (for example in integration
@@ -186,12 +232,14 @@ def _initialize_schema(connection: Any, *, postgres: bool) -> None:
         connection.execute(statement)
     from app.data_access.messaging_schema import initialize_messaging_schema
     initialize_messaging_schema(connection, postgres=postgres)
+    from app.data_access.farm_schema import initialize_farm_schema
+    initialize_farm_schema(connection, postgres=postgres)
 
 
 def _initialize_postgres() -> None:
     if psycopg is None:
         raise RuntimeError("DATABASE_URL is set but psycopg is unavailable. Run `uv sync` in backend.")
-    with psycopg.connect(settings.database_url, autocommit=False) as connection:
+    with psycopg.connect(settings.database_url, autocommit=False, **POSTGRES_OPTIONS) as connection:
         if not settings.load_demo_seed:
             _initialize_schema(connection, postgres=True)
             connection.commit()
@@ -406,16 +454,15 @@ def database() -> Iterator[Any]:
     if using_postgres():
         if psycopg is None:
             raise RuntimeError("DATABASE_URL is set but psycopg is unavailable. Run `uv sync` in backend.")
-        raw_connection = psycopg.connect(settings.database_url, autocommit=False)
-        connection = _PostgresConnection(raw_connection)
-        try:
-            yield connection
-            connection.commit()
-        except Exception:
-            raw_connection.rollback()
-            raise
-        finally:
-            connection.close()
+        # The pooled connection returns to the pool instead of closing.
+        with _pool(settings.database_url).connection() as raw_connection:
+            connection = _PostgresConnection(raw_connection)
+            try:
+                yield connection
+                connection.commit()
+            except BaseException:
+                raw_connection.rollback()
+                raise
         return
     connection = sqlite3.connect(_sqlite_path())
     connection.row_factory = sqlite3.Row
