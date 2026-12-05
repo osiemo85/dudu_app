@@ -236,7 +236,8 @@ account checks and the `farmApi` fetch helper.
   OpenAI calls.
 - `frontend/components/mkulima/`: `MkulimaChat.tsx` (floating widget, mounted
   in `app/layout.tsx`), `MkulimaKnowledge.tsx` (admin page at
-  `app/admin/mkulima/page.tsx`), `mkulima.css`. Types are in `frontend/lib/mkulima.ts`.
+  `app/admin/mkulima/page.tsx`), `MarkdownAnswer.tsx` (Markdown rendering and
+  descriptive in-app links), `mkulima.css`. Types are in `frontend/lib/mkulima.ts`.
 - `docs/USER_GUIDE.md`: the user guide and FAQ, with a direct in-app link in every answer.
   `backend/scripts/build_user_guide.py` renders it to `docs/USER_GUIDE.pdf` (headless
   Chrome) for upload at `/admin/mkulima`. Rebuild the PDF after editing the guide, and

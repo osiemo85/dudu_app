@@ -82,7 +82,6 @@ export function MkulimaChat() {
     );
   }
 
-  const latest = [...messages].reverse().find((message) => message.response)?.response;
   return (
     <section className="mkulima-panel" role="dialog" aria-modal="false" aria-labelledby="mkulima-title"
       onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>
@@ -112,22 +111,32 @@ export function MkulimaChat() {
             {message.response && <AnswerDetails response={message.response} />}
           </div>
         ))}
-        {busy && <p className="mkulima-bubble mkulima-assistant" role="status">{t("Searching the knowledge base…", "Inatafuta kwenye maarifa…")}</p>}
+        {busy && <LoadingIndicator />}
         <div ref={end} />
       </div>
 
-      <p className="mkulima-disclaimer">{latest?.disclaimer ?? t(
-        "Answers come from uploaded documents and may be simulated. Not a substitute for an extension officer or product label.",
-        "Majibu yanatoka kwa nyaraka zilizopakiwa na yanaweza kuwa ya mfano. Si mbadala wa afisa ugani au lebo ya bidhaa.")}</p>
       <form className="mkulima-composer" onSubmit={send}>
-        <label htmlFor="mkulima-question" className="sr-only">{t("Your question", "Swali lako")}</label>
         <textarea id="mkulima-question" ref={input} rows={1} maxLength={1000} value={draft} disabled={busy}
+          aria-label={t("Your question", "Swali lako")}
           placeholder={t("Ask a question…", "Uliza swali…")} onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown} />
         <button type="submit" className="mkulima-send" disabled={busy || draft.trim().length < 2} aria-label={t("Send", "Tuma")}>
           <Icon name="send" size={18} />
         </button>
       </form>
     </section>
+  );
+}
+
+function LoadingIndicator() {
+  const { t } = useLanguage();
+  return (
+    <p className="mkulima-bubble mkulima-assistant mkulima-loading" role="status">
+      <span className="sr-only">{t("Thinking and searching the knowledge base…", "Inafikiri na kutafuta kwenye maarifa…")}</span>
+      <span className="mkulima-loading-labels" aria-hidden="true">
+        <span className="mkulima-loading-thinking">{t("Thinking", "Inafikiri")}<span className="mkulima-loading-dots">...</span></span>
+        <span className="mkulima-loading-searching">{t("Searching the knowledge base", "Inatafuta kwenye maarifa")}<span className="mkulima-loading-dots">...</span></span>
+      </span>
+    </p>
   );
 }
 
