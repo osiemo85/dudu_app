@@ -5,5 +5,5 @@ import { AccountForm } from "./AccountForm";
 
 export function AccountPage({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
-  return <AccountForm initialMode={mode} onSuccess={() => router.push("/disease")} />;
+  return <AccountForm initialMode={mode} onSuccess={() => router.push("/")} />;
 }
